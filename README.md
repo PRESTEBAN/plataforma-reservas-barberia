@@ -10,8 +10,8 @@ Proyecto Integrador · Programación y Plataformas Web · Universidad Politécni
 | Contexto elegido | Barbería (nombre comercial: Barbería Taurus). El recurso reservable es el barbero |
 | Fase | **Fase I: aplicación web con Angular y Firebase** |
 | Repositorio | https://github.com/PRESTEBAN/plataforma-reservas-barberia |
-| Etiqueta / commit evaluable | `fase-1` · commit `[COMPLETAR: hash]` |
-| URL publicada | [COMPLETAR: URL de Firebase Hosting] |
+| Etiqueta evaluable | `fase-1` |
+| URL publicada | https://barberia-reservas-web.web.app |
 
 La versión desplegada corresponde a la etiqueta `fase-1`.
 
@@ -49,7 +49,7 @@ En Windows (CMD) el segundo paso es:
 2. **Authentication** → activar el proveedor *Correo y contraseña*.
 3. **Cloud Firestore** → crear la base de datos y publicar las reglas del archivo `firestore.rules`:
    `npx firebase-tools deploy --only firestore:rules`
-4. **Datos de prueba (ficticios).** El proyecto de Firebase entregado al docente ya tiene servicios, barberos y reservas ficticias. Con un proyecto nuevo se crean desde el panel de administración o desde la consola de Firestore con esta estructura:
+4. **Datos de prueba.** El proyecto de Firebase entregado al docente ya tiene los servicios y barberos reales de la barbería; las cuentas de cliente y administrador son de prueba. Con un proyecto nuevo se crean desde el panel de administración o desde la consola de Firestore con esta estructura:
    - `servicios/<id>`: `nombre`, `descripcion`, `duracionMinutos` (número), `precio` (número), `activo` (booleano).
    - `barberos/<id>`: `nombre`, `activo` (booleano), `horario` = `{ dias: [1,2,3,4,5,6], inicio: "09:00", fin: "19:00" }` (días de 0 = domingo a 6 = sábado) y, opcionalmente, `serviciosIds` (lista de servicios que realiza; si falta, realiza todos).
 
@@ -67,6 +67,7 @@ En Windows (CMD) el segundo paso es:
 ```bash
 npm run build
 npx firebase-tools login
+npx firebase-tools use barberia-reservas-web
 npx firebase-tools deploy --only hosting,firestore:rules
 ```
 
@@ -105,13 +106,13 @@ El diseño (contexto, requisitos, roles, flujo de reserva, mapa de navegación, 
 
 ## Recursos y fuentes reutilizados
 
-Angular, Firebase JS SDK, Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 (CDN), mapa incrustado de Google Maps en la página *Nosotros* e imágenes de los servicios en `src/assets` ([COMPLETAR: origen o permiso de uso]).
+Angular, Firebase JS SDK, Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 (CDN), mapa incrustado de Google Maps en la página *Nosotros* e imágenes de los servicios en `src/assets` (obtenidas de Unsplash, https://unsplash.com/, con licencia de uso libre).
 
 ## Limitaciones conocidas
 
 - El solapamiento de horarios se valida en el cliente (Angular) con los datos de Firestore; las reglas de seguridad no lo verifican. La protección ante solicitudes simultáneas se exige en la Fase II.
 - Las reglas de Firestore no validan el contenido de `horariosOcupados`; es una simplificación de la Fase I.
-- La regla de cancelar con al menos 5 horas de anticipación se aplica en la aplicación, no en las reglas de Firestore.
+- La cancelación hasta antes de la hora de inicio de la cita se valida en la aplicación; las reglas de Firestore solo comprueban que la reserva sea del cliente y esté CONFIRMADA.
 - Zona horaria con desfase fijo de −05:00 (Ecuador continental); no cubre Galápagos (UTC−6).
 - Bootstrap se carga por CDN: sin internet la interfaz se ve sin estilos.
 - El filtro por texto del prototipo no se migró al catálogo de Angular.

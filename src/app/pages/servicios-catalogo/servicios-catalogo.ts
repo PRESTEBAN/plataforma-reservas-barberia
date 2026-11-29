@@ -34,7 +34,6 @@ export class ServiciosCatalogoComponent implements OnInit {
     return resumenHorario(horarioDe(b));
   }
 
-  /** Servicios que realiza el barbero (todos, si no tiene una lista definida). */
   serviciosDe(b: Barbero): string {
     if (!b.serviciosIds?.length) return 'Todos los servicios';
     const nombres = b.serviciosIds
@@ -43,7 +42,6 @@ export class ServiciosCatalogoComponent implements OnInit {
     return nombres.length ? nombres.join(', ') : 'Todos los servicios';
   }
 
-  /** Imagen de la tarjeta según el nombre del servicio (archivos en src/assets). */
   imagenDe(s: Servicio): string | null {
     const n = s.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (n.includes('skin')) return 'assets/skincare.jpg';

@@ -34,7 +34,6 @@ export interface Barbero {
   nombre: string;
   activo: boolean;
   horario?: HorarioAtencion;
-  /** IDs de los servicios que realiza. Si no existe (o está vacío), el barbero realiza todos. */
   serviciosIds?: string[];
 }
 

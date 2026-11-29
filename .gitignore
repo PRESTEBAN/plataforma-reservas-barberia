@@ -43,5 +43,16 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+# Firebase: caché local y registros del CLI
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+*.log
+ 
+# Variables de entorno y secretos
+.env
+.env.*
+
 # Configuración de Firebase (cada integrante tiene su copia local)
 src/environments/firebase.config.ts

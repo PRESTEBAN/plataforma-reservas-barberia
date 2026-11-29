@@ -32,12 +32,10 @@ export function aHHmm(minutos: number): string {
 }
 
 
-/** Convierte una fecha 'YYYY-MM-DD' y una hora 'HH:mm' (hora del negocio) en un instante. */
 export function fechaNegocio(fecha: string, hhmm = '00:00'): Date {
   return new Date(`${fecha}T${hhmm}:00${OFFSET_NEGOCIO}`);
 }
 
-/** Descompone un instante (ms) en fecha, minutos del día y día de la semana, en hora del negocio. */
 export function partesNegocio(ms: number): { fecha: string; minutosDelDia: number; diaSemana: number } {
   const d = new Date(ms + OFFSET_NEGOCIO_MS);
   return {
@@ -47,7 +45,6 @@ export function partesNegocio(ms: number): { fecha: string; minutosDelDia: numbe
   };
 }
 
-/** Fecha de hoy ('YYYY-MM-DD') en la zona horaria del negocio. */
 export function hoyNegocio(): string {
   return partesNegocio(Date.now()).fecha;
 }
@@ -99,7 +96,6 @@ export function generarHoras(
   ahora: number = Date.now(),
   paso: number = PASO_MINUTOS
 ): string[] {
-  // El día de la semana de una fecha de calendario no depende de la zona horaria.
   if (!horario.dias.includes(new Date(`${fecha}T00:00:00Z`).getUTCDay())) return [];
 
   const horas: string[] = [];
@@ -116,18 +112,12 @@ export function generarHoras(
   return horas;
 }
 
-/** Horas mínimas de anticipación para que un cliente pueda cancelar su cita. 0 = puede cancelar hasta el inicio de la cita. */
 export const HORAS_MIN_CANCELACION = 0;
 
-/** ¿El cliente todavía puede cancelar? La cita debe no haber comenzado. */
 export function puedeCancelarCliente(inicio: number, ahora: number = Date.now()): boolean {
   return inicio - ahora >= HORAS_MIN_CANCELACION * 3600000;
 }
 
-/**
- * ¿El barbero realiza este servicio?
- * Si el barbero no tiene `serviciosIds` (o está vacío) realiza todos los servicios.
- */
 export function barberoAtiende(barbero: Barbero | null | undefined, servicioId: string): boolean {
   const ids = barbero?.serviciosIds;
   return !ids || ids.length === 0 || ids.includes(servicioId);
