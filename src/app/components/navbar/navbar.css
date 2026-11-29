@@ -1,0 +1,55 @@
+/* Contenido centrado con ancho máximo (como un container) pero sin recortar en pantallas medianas. */
+.nav-contenedor {
+  max-width: 1320px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Menú compacto: los enlaces no se parten en dos líneas y el usuario queda en una sola fila. */
+.t-marca {
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.t-nav-link {
+  white-space: nowrap;
+  font-size: 0.88rem;
+  letter-spacing: 0.5px;
+}
+
+.nav-usuario {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.nav-usuario .btn {
+  white-space: nowrap;
+}
+
+.nav-nombre {
+  display: inline-block;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+
+@media (min-width: 1200px) and (max-width: 1299.98px) {
+  .nav-nombre {
+    display: none;
+  }
+}
+
+@media (min-width: 1400px) {
+  .t-marca {
+    font-size: 1.4rem;
+    letter-spacing: 1.5px;
+  }
+
+  .t-nav-link {
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+  }
+}

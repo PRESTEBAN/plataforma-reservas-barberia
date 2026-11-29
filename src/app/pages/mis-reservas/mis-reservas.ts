@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ReservaService } from '../../services/reserva.service';
 import { Reserva } from '../../services/models';
+import { HORAS_MIN_CANCELACION, puedeCancelarCliente } from '../../services/horarios';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
 
 @Component({
@@ -14,6 +15,7 @@ import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-
 })
 export class MisReservasComponent implements OnInit {
   reservas: Reserva[] = [];
+  readonly horasCancelacion = HORAS_MIN_CANCELACION;
   mensajeAlerta: string = '';
   cargando: boolean = true;
 
@@ -39,6 +41,10 @@ export class MisReservasComponent implements OnInit {
       this.cargando = false;
       this.cdr.markForCheck();
     }
+  }
+
+  puedeCancelar(reserva: Reserva): boolean {
+    return puedeCancelarCliente(reserva.inicio);
   }
 
   pedirCancelacion(reserva: Reserva): void {

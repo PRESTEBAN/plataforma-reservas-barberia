@@ -34,6 +34,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         signedIn()
         && resource.data.clienteUid == request.auth.uid
+        && resource.data.estado == 'CONFIRMADA'
         && request.resource.data.estado == 'CANCELADA'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
       );

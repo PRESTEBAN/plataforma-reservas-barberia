@@ -28,8 +28,11 @@
     <section class="row g-4 mb-5" aria-labelledby="titulo-catalogo">
       @for (servicio of servicios(); track servicio.id) {
         <div class="col-md-4">
-          <article class="t-card t-card-hover h-100 p-2" [attr.aria-labelledby]="'servicio-' + servicio.id">
-            <div class="d-flex flex-column h-100 p-4">
+          <article class="t-card t-card-hover h-100 p-2 d-flex flex-column" [attr.aria-labelledby]="'servicio-' + servicio.id">
+            @if (imagenDe(servicio); as img) {
+              <img [src]="img" [alt]="'Servicio: ' + servicio.nombre" class="servicio-img" loading="lazy">
+            }
+            <div class="d-flex flex-column flex-grow-1 p-4">
               <h3 class="h4 t-titulo mb-2" [id]="'servicio-' + servicio.id">{{ servicio.nombre }}</h3>
               <p class="flex-grow-1 my-3 t-marfil opacity-75">{{ servicio.descripcion }}</p>
 
@@ -58,6 +61,7 @@
               <i class="bi bi-person-badge-fill display-4 d-block mb-2 t-dorado" aria-hidden="true"></i>
               <h3 class="h5 t-marfil text-uppercase fw-bold mb-1">{{ barbero.nombre }}</h3>
               <p class="small m-0 t-marfil opacity-75">Atiende: {{ resumen(barbero) }}</p>
+              <p class="small mt-1 mb-0 t-marfil opacity-75">Servicios: {{ serviciosDe(barbero) }}</p>
             </article>
           </div>
         }

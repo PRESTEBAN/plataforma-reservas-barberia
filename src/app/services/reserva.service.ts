@@ -5,7 +5,10 @@ import {
 import { db } from './firebase';
 import { AuthService } from './auth.service';
 import { ServicioService } from './servicio.service';
-import { fechaNegocio, generarHoras, haySolape, horarioDe, Intervalo, validarEnHorario } from './horarios';
+import {
+  barberoAtiende, fechaNegocio, generarHoras, haySolape, HORAS_MIN_CANCELACION, horarioDe, Intervalo,
+  puedeCancelarCliente, validarEnHorario
+} from './horarios';
 import { Barbero, Reserva, Servicio } from './models';
 
 export { haySolape };
@@ -57,6 +60,9 @@ export class ReservaService {
     const barbero = await this.servicios.obtenerBarbero(datos.barberoId);
     if (!barbero || !barbero.activo) {
       throw new Error('El barbero seleccionado no está disponible.');
+    }
+    if (!barberoAtiende(barbero, servicio.id!)) {
+      throw new Error('Ese barbero no realiza el servicio seleccionado. Elige otro barbero.');
     }
 
     const inicio = inicioDate.getTime();
@@ -161,8 +167,8 @@ export class ReservaService {
       if (reserva.clienteUid !== usuario.uid) {
         throw new Error('No puedes cancelar reservas de otras personas.');
       }
-      if (reserva.inicio <= Date.now()) {
-        throw new Error('No puedes cancelar una reserva que ya comenzó.');
+      if (!puedeCancelarCliente(reserva.inicio)) {
+        throw new Error('Solo puedes cancelar una reserva antes de su hora de inicio.');
       }
     }
 

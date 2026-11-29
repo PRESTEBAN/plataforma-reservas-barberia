@@ -1,0 +1,60 @@
+<div class="container py-4">
+  <div class="text-center my-4 py-4 px-3 t-banner">
+    <span class="t-badge mb-2">Urban Luxury Barbershop</span>
+    <h1 class="display-4 t-titulo mb-2" style="letter-spacing: 3px;">NOSOTROS</h1>
+    <p class="fs-5 text-uppercase fw-bold m-0 t-marfil opacity-75">«¡Aquí se viene a salir fino!»</p>
+  </div>
+
+  <!-- Quiénes somos -->
+  <section class="t-card p-4 mb-4" aria-labelledby="titulo-quienes">
+    <h2 id="titulo-quienes" class="h3 t-titulo mb-3"><i class="bi bi-people-fill me-2" aria-hidden="true"></i>Quiénes somos</h2>
+    <p class="t-marfil">
+      <strong class="t-dorado">Barbería Taurus</strong> es una barbería urbana de estilo Urban Luxury. Ofrecemos cortes de cabello,
+      arreglo y perfilado de barba y cuidado de la piel (skincare), con atención personalizada: tú eliges con cuál de
+      nuestros barberos quieres atenderte.
+    </p>
+    <p class="t-marfil">
+      Abrimos todos los días de la semana. Nuestros barberos rotan sus días de descanso, por eso cada uno tiene su propio
+      horario de atención. Con esta plataforma reservas tu cita en línea eligiendo un horario libre, y puedes cancelarla
+      antes de la hora de inicio de tu cita.
+    </p>
+
+    @if (barberos().length > 0) {
+      <h3 id="titulo-equipo" class="h5 t-titulo mt-4 mb-3">Nuestro equipo</h3>
+      <div class="row g-3" role="list" aria-labelledby="titulo-equipo">
+        @for (barbero of barberos(); track barbero.id) {
+          <div class="col-sm-6 col-lg-3" role="listitem">
+            <div class="t-card-suave text-center p-3 h-100">
+              <i class="bi bi-person-badge-fill display-5 d-block mb-2 t-dorado" aria-hidden="true"></i>
+              <p class="h6 t-marfil text-uppercase fw-bold mb-1">{{ barbero.nombre }}</p>
+              <p class="small m-0 t-marfil opacity-75">Atiende: {{ resumen(barbero) }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Dónde nos ubicamos -->
+  <section class="t-card p-4 mb-4" aria-labelledby="titulo-ubicacion">
+    <h2 id="titulo-ubicacion" class="h3 t-titulo mb-3"><i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>Dónde nos ubicamos</h2>
+    <p class="t-marfil">Visítanos. Aquí puedes ver dónde estamos.</p>
+
+    @if (mapaEmbed) {
+      <div class="mapa-contenedor mb-3">
+        <iframe [src]="mapaEmbed" title="Mapa con la ubicación de Barbería Taurus" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      <a [href]="urlMapa" target="_blank" rel="noopener noreferrer" class="btn btn-outline-champagne text-uppercase px-3"
+         aria-label="Abrir la ubicación en Google Maps (se abre en una pestaña nueva)">
+        <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Abrir en Google Maps
+      </a>
+      <a routerLink="/reservar" class="btn btn-champagne text-uppercase px-3">
+        <i class="bi bi-calendar-check-fill me-2" aria-hidden="true"></i>Reservar cita
+      </a>
+    </div>
+  </section>
+</div>

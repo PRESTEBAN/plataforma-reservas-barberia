@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
-  addDoc, collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where
+  addDoc, collection, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { reservaCabeEnHorario, validarHorario } from './horarios';
@@ -69,6 +69,39 @@ export class ServicioService {
     }
 
     await updateDoc(doc(db, 'barberos', barberoId), { horario });
+  }
+
+  /**
+   * Define qué servicios realiza un barbero. `null` significa "todos los servicios".
+   * Se rechaza si dejaría sin servicio a una reserva futura confirmada del barbero.
+   */
+  async actualizarServiciosBarbero(barberoId: string, serviciosIds: string[] | null): Promise<void> {
+    if (serviciosIds !== null && serviciosIds.length === 0) {
+      throw new Error('Selecciona al menos un servicio.');
+    }
+
+    if (serviciosIds !== null) {
+      const q = query(
+        collection(db, 'reservas'),
+        where('barberoId', '==', barberoId),
+        where('estado', '==', 'CONFIRMADA')
+      );
+      const snap = await getDocs(q);
+      const ahora = Date.now();
+      const conflictos = snap.docs
+        .map((d) => d.data() as Reserva)
+        .filter((r) => r.inicio > ahora && !serviciosIds.includes(r.servicioId));
+
+      if (conflictos.length > 0) {
+        throw new Error(
+          `No se puede cambiar: ${conflictos.length} reserva(s) futura(s) confirmada(s) de este barbero son de servicios que quedarían fuera. Cancélalas primero.`
+        );
+      }
+    }
+
+    await updateDoc(doc(db, 'barberos', barberoId), {
+      serviciosIds: serviciosIds === null ? deleteField() : serviciosIds
+    });
   }
 
 }

@@ -7,6 +7,9 @@
       <p class="small text-uppercase fw-bold m-0" style="color: #F0E9DC; opacity: 0.8; letter-spacing: 0.5px;">
         «Revisa tus reservas activas o cancela si no puedes asistir»
       </p>
+      <p class="small m-0 mt-1" style="color: #F0E9DC; opacity: 0.7;">
+        Puedes cancelar tus reservas confirmadas hasta antes de la hora de inicio de tu cita.
+      </p>
     </div>
     <a routerLink="/reservar" class="btn fw-black text-uppercase px-3 py-2"
        style="background: linear-gradient(135deg, #d4af37 0%, #C6A66B 100%); color: #111111; border: none; font-weight: 900;">
@@ -66,12 +69,16 @@
             </td>
             <td class="py-3 px-4 text-end">
               <button
-                *ngIf="r.estado === 'CONFIRMADA'"
+                *ngIf="r.estado === 'CONFIRMADA' && puedeCancelar(r)"
                 type="button"
                 class="btn btn-outline-danger btn-sm text-uppercase fw-bold"
                 (click)="pedirCancelacion(r)">
                 CANCELAR CITA
               </button>
+              <span *ngIf="r.estado === 'CONFIRMADA' && !puedeCancelar(r)" class="small text-uppercase opacity-75" style="color: #F0E9DC;"
+                    title="Solo se puede cancelar antes de la hora de inicio">
+                FUERA DE PLAZO PARA CANCELAR
+              </span>
               <span *ngIf="r.estado !== 'CONFIRMADA'" class="small text-uppercase opacity-50" style="color: #F0E9DC;">SIN ACCIONES</span>
             </td>
           </tr>

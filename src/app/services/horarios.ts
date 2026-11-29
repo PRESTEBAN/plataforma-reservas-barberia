@@ -115,3 +115,20 @@ export function generarHoras(
   }
   return horas;
 }
+
+/** Horas mínimas de anticipación para que un cliente pueda cancelar su cita. 0 = puede cancelar hasta el inicio de la cita. */
+export const HORAS_MIN_CANCELACION = 0;
+
+/** ¿El cliente todavía puede cancelar? La cita debe no haber comenzado. */
+export function puedeCancelarCliente(inicio: number, ahora: number = Date.now()): boolean {
+  return inicio - ahora >= HORAS_MIN_CANCELACION * 3600000;
+}
+
+/**
+ * ¿El barbero realiza este servicio?
+ * Si el barbero no tiene `serviciosIds` (o está vacío) realiza todos los servicios.
+ */
+export function barberoAtiende(barbero: Barbero | null | undefined, servicioId: string): boolean {
+  const ids = barbero?.serviciosIds;
+  return !ids || ids.length === 0 || ids.includes(servicioId);
+}

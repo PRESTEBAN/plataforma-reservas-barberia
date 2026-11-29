@@ -37,6 +37,8 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   barberoEditandoId = signal<string | null>(null);
   diasSeleccionados = signal<number[]>([]);
+  barberoServiciosId = signal<string | null>(null);
+  serviciosElegidos = signal<string[]>([]);
   readonly diasSemana = [
     { valor: 1, etiqueta: 'Lunes' },
     { valor: 2, etiqueta: 'Martes' },
@@ -58,6 +60,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
   serviciosActivos = computed(() => this.servicios().filter((s) => s.activo).length);
   barberosActivos = computed(() => this.barberos().filter((b) => b.activo).length);
   barberoEditando = computed(() => this.barberos().find((b) => b.id === this.barberoEditandoId()) ?? null);
+  barberoServiciosEditando = computed(() => this.barberos().find((b) => b.id === this.barberoServiciosId()) ?? null);
 
   servicioForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3)]],
@@ -252,5 +255,44 @@ export class AdminDashboard implements OnInit, OnDestroy {
       await this.servicioService.actualizarHorarioBarbero(id, horario);
       this.cancelarEdicionHorario();
     }, 'Disponibilidad actualizada.');
+  }
+
+  resumenServicios(b: Barbero): string {
+    if (!b.serviciosIds?.length) return 'Todos los servicios';
+    const nombres = b.serviciosIds
+      .map((id) => this.servicios().find((s) => s.id === id)?.nombre)
+      .filter((n): n is string => !!n);
+    return nombres.length ? nombres.join(', ') : 'Ninguno (revisar)';
+  }
+
+  editarServiciosBarbero(b: Barbero): void {
+    this.barberoServiciosId.set(b.id!);
+    this.serviciosElegidos.set(
+      b.serviciosIds?.length ? [...b.serviciosIds] : this.servicios().map((s) => s.id!)
+    );
+  }
+
+  cancelarEdicionServicios(): void {
+    this.barberoServiciosId.set(null);
+    this.serviciosElegidos.set([]);
+  }
+
+  alternarServicioBarbero(servicioId: string): void {
+    const actuales = this.serviciosElegidos();
+    this.serviciosElegidos.set(
+      actuales.includes(servicioId) ? actuales.filter((id) => id !== servicioId) : [...actuales, servicioId]
+    );
+  }
+
+  guardarServiciosBarbero(): void {
+    const id = this.barberoServiciosId();
+    if (!id) return;
+    const elegidos = this.serviciosElegidos();
+    const todos = this.servicios().every((s) => elegidos.includes(s.id!));
+
+    this.ejecutar(async () => {
+      await this.servicioService.actualizarServiciosBarbero(id, todos ? null : elegidos);
+      this.cancelarEdicionServicios();
+    }, 'Servicios del barbero actualizados.');
   }
 }

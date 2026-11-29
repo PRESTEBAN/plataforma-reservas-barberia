@@ -1,11 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ReservaService } from '../../services/reserva.service';
 import { ServicioService } from '../../services/servicio.service';
 import { Barbero, Servicio } from '../../services/models';
-import { horarioDe, hoyNegocio, resumenHorario } from '../../services/horarios';
+import { barberoAtiende, horarioDe, hoyNegocio, resumenHorario } from '../../services/horarios';
 
 @Component({
   selector: 'app-crear-reserva',
@@ -31,6 +31,12 @@ export class CrearReservaComponent implements OnInit {
 
   servicios = signal<Servicio[]>([]);
   barberos = signal<Barbero[]>([]);
+  servicioSel = signal('');
+  /** Barberos que realizan el servicio elegido (todos, si aún no se eligió servicio). */
+  barberosDisponibles = computed(() => {
+    const id = this.servicioSel();
+    return id ? this.barberos().filter((b) => barberoAtiende(b, id)) : this.barberos();
+  });
   horas = signal<string[]>([]);
   horasCargadas = signal(false);
   cargandoHoras = signal(false);
@@ -54,7 +60,11 @@ export class CrearReservaComponent implements OnInit {
       return;
     }
 
-    this.reservaForm.valueChanges.subscribe(() => this.actualizarHoras());
+    this.reservaForm.valueChanges.subscribe(() => {
+      this.servicioSel.set(this.reservaForm.controls.servicioId.value);
+      this.corregirBarbero();
+      this.actualizarHoras();
+    });
 
     this.route.queryParams.subscribe((params) => {
       const valores: Partial<{ servicioId: string; barberoId: string; fecha: string }> = {};
@@ -64,6 +74,14 @@ export class CrearReservaComponent implements OnInit {
       if (params['hora']) this.horaPendiente = params['hora'];
       this.reservaForm.patchValue(valores);
     });
+  }
+
+  /** Si el barbero elegido no realiza el servicio, se limpia la selección. */
+  private corregirBarbero(): void {
+    const id = this.reservaForm.controls.barberoId.value;
+    if (id && !this.barberosDisponibles().some((b) => b.id === id)) {
+      this.reservaForm.controls.barberoId.setValue('');
+    }
   }
 
   horarioBarbero(): string {
